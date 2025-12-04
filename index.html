@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard SDR - Bloco de Ligações G30</title>
+    <!-- Incluindo Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração da fonte Inter (padrão do Tailwind) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        /* Estilos personalizados para os checklists e abas */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Checkbox personalizado */
+        .custom-checkbox:checked {
+            background-color: #ea580c; /* laranja-600 */
+            border-color: #ea580c;
+        }
+        .custom-checkbox:checked::before {
+            content: '✓';
+            display: block;
+            color: white;
+            text-align: center;
+            line-height: 1.25rem; /* 20px */
+            font-weight: bold;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0; /* py-3 */
+            border-bottom: 1px solid #e5e7eb; /* border-gray-200 */
+        }
+        .checklist-item input {
+            appearance: none;
+            width: 1.25rem; /* w-5 */
+            height: 1.25rem; /* h-5 */
+            border: 2px solid #9ca3af; /* border-gray-400 */
+            border-radius: 0.375rem; /* rounded-md */
+            margin-right: 0.75rem; /* mr-3 */
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            flex-shrink: 0;
+        }
+        .checklist-item label {
+            cursor: pointer;
+            flex-grow: 1;
+        }
+
+        /* Estilo da Aba Ativa */
+        .tab-button.active {
+            border-color: #ea580c; /* border-orange-600 */
+            color: #ea580c; /* text-orange-600 */
+            background-color: #fff7ed; /* bg-orange-50 */
+        }
+
+        /* Animação suave para o Modal */
+        .modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .modal.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .modal.hidden .modal-overlay {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto bg-white shadow-xl rounded-lg overflow-hidden">
+        <!-- Cabeçalho -->
+        <header class="bg-gradient-to-r from-orange-700 to-orange-500 p-6 shadow-md flex flex-col items-center justify-center gap-4">
+            <!-- Logo Adicionada -->
+            <img src="https://raw.githubusercontent.com/Giovanag30/g30/8064860730a55365eaf57019917177446979d57b/g30.jpg" alt="Logo G30" class="h-20 w-auto rounded-lg shadow-sm border-2 border-white/20">
+            <h1 class="text-2xl md:text-3xl font-bold text-white text-center">
+                Dashboard de Treinamento: Dominando o Bloco de Ligações G30
+            </h1>
+        </header>
+
+        <!-- Conteúdo Principal -->
+        <main class="p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+            
+            <!-- Coluna da Esquerda (Passos 1) -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Seção 1: Preparação -->
+                <section id="preparacao" class="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">
+                        Passo 1: Preparação Essencial
+                    </h2>
+                    <ul id="checklist-preparacao">
+                        <li class="checklist-item">
+                            <input type="checkbox" id="check1" class="custom-checkbox">
+                            <label for="check1" class="text-gray-700">Minha lista de leads (CRM/Planilha) está aberta e priorizada.</label>
+                        </li>
+                        <li class="checklist-item">
+                            <input type="checkbox" id="check2" class="custom-checkbox">
+                            <label for="check2" class="text-gray-700">Estou com meu script e principais objeções visíveis.</label>
+                        </li>
+                        <li class="checklist-item">
+                            <input type="checkbox" id="check3" class="custom-checkbox">
+                            <label for="check3" class="text-gray-700">Meu headset está funcionando e o ambiente está sem distrações.</label>
+                        </li>
+                        <li class="checklist-item">
+                            <input type="checkbox" id="check4" class="custom-checkbox">
+                            <label for="check4" class="text-gray-700">Meu sistema está pronto para receber as atualizações.</label>
+                        </li>
+                        <li class="checklist-item border-b-0">
+                            <input type="checkbox" id="check5" class="custom-checkbox">
+                            <label for="check5" class="text-gray-700">Defini minha meta para este bloco (Ex: 30 ligações, 2 agendamentos).</label>
+                        </li>
+                    </ul>
+                </section>
+
+            </div>
+
+            <!-- Coluna da Direita (Passos 2, 3 e 4) -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Seção 2: Execução -->
+                <section id="execucao" class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">
+                        Passo 2: Executando o Bloco (Foco Total!)
+                    </h2>
+                    
+                    <!-- Timer -->
+                    <div class="text-center bg-gray-50 p-6 rounded-lg">
+                        <div id="timer-display" class="text-6xl font-bold text-orange-600 tracking-wider">50:00</div>
+                        <div id="timer-message" class="text-green-600 font-semibold mt-2 h-6"></div>
+                        <div class="flex justify-center gap-4 mt-4">
+                            <button id="start-pause-btn" class="bg-orange-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-orange-700 transition-colors">Iniciar</button>
+                            <button id="reset-btn" class="bg-gray-300 text-gray-800 px-6 py-2 rounded-lg font-semibold hover:bg-gray-400 transition-colors">Resetar</button>
+                        </div>
+                    </div>
+
+                    <!-- Contadores -->
+                    <div class="mt-6">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-3">Contadores de Desempenho</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Contador 1 -->
+                            <div class="bg-gray-50 p-4 rounded-lg text-center border border-gray-200">
+                                <label class="text-sm font-medium text-gray-600">Ligações Tentadas</label>
+                                <div class="flex items-center justify-center gap-4 mt-2">
+                                    <button data-target="tentadas" class="counter-btn-minus bg-gray-200 text-gray-700 rounded-full w-8 h-8 text-xl font-bold hover:bg-gray-300">-</button>
+                                    <span id="tentadas" class="text-3xl font-bold text-gray-800 w-12">0</span>
+                                    <button data-target="tentadas" class="counter-btn-plus bg-orange-200 text-orange-800 rounded-full w-8 h-8 text-xl font-bold hover:bg-orange-300">+</button>
+                                </div>
+                            </div>
+                            <!-- Contador 2 -->
+                            <div class="bg-gray-50 p-4 rounded-lg text-center border border-gray-200">
+                                <label class="text-sm font-medium text-gray-600">Contatos Efetivos</label>
+                                <div class="flex items-center justify-center gap-4 mt-2">
+                                    <button data-target="efetivos" class="counter-btn-minus bg-gray-200 text-gray-700 rounded-full w-8 h-8 text-xl font-bold hover:bg-gray-300">-</button>
+                                    <span id="efetivos" class="text-3xl font-bold text-gray-800 w-12">0</span>
+                                    <button data-target="efetivos" class="counter-btn-plus bg-orange-200 text-orange-800 rounded-full w-8 h-8 text-xl font-bold hover:bg-orange-300">+</button>
+                                </div>
+                            </div>
+                            <!-- Contador 3 -->
+                            <div class="bg-green-50 p-4 rounded-lg text-center border border-green-200 shadow-sm">
+                                <label class="text-sm font-medium text-green-700">Agendamentos (Sucesso!)</label>
+                                <div class="flex items-center justify-center gap-4 mt-2">
+                                    <button data-target="agendamentos" class="counter-btn-minus bg-gray-200 text-gray-700 rounded-full w-8 h-8 text-xl font-bold hover:bg-gray-300">-</button>
+                                    <span id="agendamentos" class="text-3xl font-bold text-green-600 w-12">0</span>
+                                    <button data-target="agendamentos" class="counter-btn-plus bg-green-200 text-green-800 rounded-full w-8 h-8 text-xl font-bold hover:bg-green-300">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- NOVA SEÇÃO: Copiar Relatório -->
+                        <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                            <h3 class="text-sm font-bold text-blue-800 mb-2">Relatório do Bloco</h3>
+                            <p class="text-xs text-blue-600 mb-3">Clique abaixo para copiar os números e enviar ao seu gestor.</p>
+                            <button id="copy-report-btn" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                                    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/>
+                                </svg>
+                                Copiar Relatório para Área de Transferência
+                            </button>
+                            <div id="copy-feedback" class="text-green-600 text-sm mt-2 hidden text-center font-bold">
+                                ✅ Relatório copiado com sucesso!
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button id="reset-counters-btn" class="text-sm text-gray-500 hover:text-red-600 hover:underline">Zerar Contadores</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Seção 3: Guia Rápido -->
+                <section id="guia-rapido" class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">
+                        Passo 3: Scripts e Contornos
+                    </h2>
+                    
+                    <!-- Abas -->
+                    <div class="flex border-b border-gray-300 flex-wrap">
+                        <button class="tab-button active py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-gray-400 hover:text-gray-800 transition-colors" data-target="tab-roteiro-detalhado">Roteiro Completo</button>
+                        <button class="tab-button py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-gray-400 hover:text-gray-800 transition-colors" data-target="tab-objecoes">Contorno de Objeções</button>
+                        <button class="tab-button py-2 px-4 font-semibold text-gray-600 border-b-2 border-transparent hover:border-gray-400 hover:text-gray-800 transition-colors" data-target="tab-qualificacao">Guia MAPA (Ref.)</button>
+                    </div>
+
+                    <!-- Conteúdo das Abas -->
+                    <div class="py-5">
+                        
+                        <!-- Aba Principal: Roteiro Detalhado -->
+                        <div id="tab-roteiro-detalhado" class="tab-content space-y-6">
+                            
+                            <!-- Abertura -->
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">1. Abertura</h4>
+                                <div class="p-4 bg-gray-50 border-l-4 border-orange-500 rounded-r-lg">
+                                    <p class="italic text-gray-800">"Sr. (nome do cliente), bom dia!"</p>
+                                    <p class="text-xs text-gray-500 pl-4 my-1">- aguardar resposta -</p>
+                                    <p class="italic text-gray-800">"Eu me chamo (seu nome) e falo aqui da (nome da loja). Vi aqui que você demonstrou interesse em um dos nossos veículos, estou ligando pra agilizar seu atendimento... no momento é compra ou troca?"</p>
+                                </div>
+                            </div>
+
+                            <!-- Fluxo Troca/Compra -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Se for TROCA:</h4>
+                                    <ul class="list-disc list-inside text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                        <li>Qual o modelo e ano dele?</li>
+                                        <li>Qual a quilometragem?</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Qualificação (Busca):</h4>
+                                    <ul class="list-disc list-inside text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                        <li>Busca hatch, SUV ou sedan?</li>
+                                        <li>Qual a faixa de preço?</li>
+                                        <li>Preferência por cor?</li>
+                                        <li>Uso: lazer, trabalho ou ambos?</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Objeção Preço (No Script) -->
+                            <div>
+                                <h4 class="text-sm font-bold text-yellow-600 uppercase tracking-wide mb-2">⚠️ Se perguntar o preço:</h4>
+                                <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg text-sm">
+                                    <p class="italic text-gray-800 mb-2">"Sou da área de agendamento, a pessoa ideal pra tirar todas as suas dúvidas sobre o veículo e fazer seu teste drive é o nosso especialista."</p>
+                                    <p class="text-gray-600 text-xs"><strong>EVITE:</strong> "não sei", "não tenho acesso", "sou SÓ do pré-agendamento". Foque no especialista.</p>
+                                </div>
+                            </div>
+
+                            <!-- Agendamento -->
+                            <div>
+                                <h4 class="text-sm font-bold text-green-600 uppercase tracking-wide mb-2">O "Fechamento" (Agendar Visita)</h4>
+                                <div class="space-y-3">
+                                    <div class="p-3 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                                        <span class="font-bold text-green-800 block mb-1">Se for TROCA:</span>
+                                        <p class="italic text-gray-800">"Certo, para fazermos uma avaliação de forma bem simples e rápida no conforto da nossa loja, o sr. prefere manhã ou tarde? 9h ou 11h?"</p>
+                                    </div>
+                                    <div class="p-3 bg-green-50 border-l-4 border-green-500 rounded-r-lg">
+                                        <span class="font-bold text-green-800 block mb-1">Se for APENAS COMPRA:</span>
+                                        <p class="italic text-gray-800">"Certo, para vir no conforto da nossa loja, fazer um teste drive sem compromisso, o sr. prefere manhã ou tarde? 9h ou 11h?"</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Estratégias Adicionais -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <h4 class="text-sm font-bold text-red-500 uppercase tracking-wide mb-2">Regra das 48h (Urgência)</h4>
+                                    <div class="p-3 bg-red-50 border border-red-100 rounded-lg text-sm">
+                                        <p class="text-gray-600 mb-2">Se agendar para muito longe (ex: Sábado):</p>
+                                        <p class="italic text-gray-800">"Como o sábado ainda está muito distante, não consigo te garantir que esse veículo ainda vai estar no nosso estoque, por isso, posso retornar na sexta pra te confirmar a sua visita?"</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-blue-500 uppercase tracking-wide mb-2">3x Sem Atender (WhatsApp)</h4>
+                                    <div class="p-3 bg-blue-50 border border-blue-100 rounded-lg text-sm">
+                                        <p class="text-gray-600 mb-2">Mandar vídeo de bolinha:</p>
+                                        <p class="italic text-gray-800">"(nome do cliente) estou tentando falar com você e não estou conseguindo, posso te retornar agora ou 15h?"</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Aba 2: Contorno de Objeções (Mantido como referência extra) -->
+                        <div id="tab-objecoes" class="tab-content hidden">
+                            <p class="text-gray-700 mb-4">Clique na objeção para ver a sugestão de contorno:</p>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="open-modal-btn bg-gray-100 text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors" data-title="Objeção: 'Estou só olhando'" data-content="Entendo perfeitamente, [Nome do Cliente]. A maioria dos nossos clientes também começa assim, apenas pesquisando. Por isso mesmo, te convido a vir à loja sem compromisso. Assim você pode ver o [Carro] de perto, fazer um test-drive e eu já consigo uma avaliação no seu carro, se for o caso. Qual o melhor dia para você passar aqui, hoje no fim da tarde ou amanhã de manhã?">
+                                    "Estou só olhando"
+                                </button>
+                                <button class="open-modal-btn bg-gray-100 text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors" data-title="Objeção: 'Manda mais fotos no WhatsApp'" data-content="Claro, [Nome do Cliente], posso te mandar mais fotos, sem problemas. Mas, sinceramente, nenhuma foto vai mostrar o real estado do carro, o cheiro, como é dirigir ele. Por que não combinamos o seguinte: você passa aqui na loja amanhã, vê o carro pessoalmente, e se não gostar, pelo menos tomamos um café. Qual o melhor horário para você, às 10h ou às 14h?">
+                                    "Manda mais fotos no WhatsApp"
+                                </button>
+                                <button class="open-modal-btn bg-gray-100 text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors" data-title="Objeção: 'Vou pensar'" data-content="Com certeza, [Nome do Cliente], essa é uma decisão importante. Para te ajudar a pensar com as informações corretas, que tal você vir até a loja? Nosso especialista avalia seu usado (se tiver um) e já te apresenta uma simulação de financiamento real. Assim você pensa em cima de uma proposta concreta. Podemos agendar para amanhã, às 10h?">
+                                    "Vou pensar"
+                                </button>
+                                <button class="open-modal-btn bg-gray-100 text-gray-800 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors" data-title="Objeção: 'Já comprei / Achei outro'" data-content="Poxa, que ótimo, [Nome do Cliente]! Fico feliz por você. Parabéns pela aquisição! Só por curiosidade, qual foi o modelo que você escolheu? ... Entendi. Agradeço seu retorno. \n\nAh, e antes de desligar, você conhece algum amigo ou parente que também esteja pensando em trocar de carro? \n\nTe pergunto isso porque temos um programa de indicação bem legal aqui na [Loja]. Se você indicar alguém e essa pessoa fechar negócio com a gente, você ganha R$ X00,00 no PIX na hora, como agradecimento. O que me diz?">
+                                    "Já comprei / Achei outro"
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Aba 3: Qualificação (MAPA) -->
+                        <div id="tab-qualificacao" class="tab-content hidden space-y-4">
+                            <p class="text-gray-700">Estrutura de Qualificação MAPA:</p>
+                            <ul class="space-y-3">
+                                <li class="flex items-start">
+                                    <span class="bg-orange-600 text-white font-bold rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">M</span>
+                                    <span class="text-gray-800"><strong>(Montante):</strong> "Qual o orçamento ou valor de parcela que você busca?"</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-orange-600 text-white font-bold rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">A</span>
+                                    <span class="text-gray-800"><strong>(Autoridade):</strong> "A decisão de compra será tomada por você ou junto com mais alguém?"</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-orange-600 text-white font-bold rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">P</span>
+                                    <span class="text-gray-800"><strong>(Problema):</strong> "O que é mais importante para você no seu próximo carro? (A necessidade real)"</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-orange-600 text-white font-bold rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">A</span>
+                                    <span class="text-gray-800"><strong>(Agenda):</strong> "Você tem urgência ou um prazo definido para fazer a troca?"</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Seção 4: Pós-Bloco -->
+                <section id="pos-bloco" class="bg-gray-50 p-5 rounded-lg border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-semibold text-gray-800 border-b pb-2 mb-4">
+                        Passo 4: Registro e Pausa
+                    </h2>
+                    <ul id="checklist-pos-bloco">
+                        <li class="checklist-item">
+                            <input type="checkbox" id="check-pos1" class="custom-checkbox">
+                            <label for="check-pos1" class="text-gray-700">Atualizei o status de TODOS os leads que tentei contato.</label>
+                        </li>
+                        <li class="checklist-item">
+                            <input type="checkbox" id="check-pos2" class="custom-checkbox">
+                            <label for="check-pos2" class="text-gray-700">Registrei os agendamentos na agenda do vendedor.</label>
+                        </li>
+                        <li class="checklist-item border-b-0">
+                            <input type="checkbox" id="check-pos3" class="custom-checkbox">
+                            <label for="check-pos3" class="text-gray-700">Marquei os follow-ups para os leads não agendados.</label>
+                        </li>
+                    </ul>
+                    <div class="mt-4 p-4 bg-orange-50 border-l-4 border-orange-500 rounded-r-lg">
+                        <p class="font-medium text-orange-800">Ótimo trabalho!</p>
+                        <p class="text-orange-700 text-sm">Agora, faça uma pausa de 10 minutos. Levante-se, beba uma água e prepare-se para o próximo bloco!</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Objeções -->
+    <div id="modal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <!-- Overlay -->
+        <div id="modal-overlay" class="modal-overlay fixed inset-0 bg-black bg-opacity-50"></div>
+        
+        <!-- Conteúdo do Modal -->
+        <div class="bg-white rounded-lg shadow-2xl z-10 max-w-lg w-full p-6 relative">
+            <!-- Botão de Fechar -->
+            <button id="close-modal-btn" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            
+            <!-- Título do Modal -->
+            <h3 id="modal-title" class="text-xl font-semibold text-gray-800 mb-4"></h3>
+            
+            <!-- Conteúdo do Modal -->
+            <div id="modal-content" class="text-gray-700 space-y-3">
+                <!-- Conteúdo será injetado pelo JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- LÓGICA DO TIMER ---
+            const timerDisplay = document.getElementById('timer-display');
+            const timerMessage = document.getElementById('timer-message');
+            const startPauseBtn = document.getElementById('start-pause-btn');
+            const resetBtn = document.getElementById('reset-btn');
+
+            const INITIAL_MINUTES = 50;
+            let totalSeconds = INITIAL_MINUTES * 60;
+            let timerInterval = null;
+            let isRunning = false;
+            let audioContext = null;
+
+            function playBeep() {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+                gainNode.gain.setValueAtTime(0.5, audioContext.currentTime);
+
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.5); // Toca por 0.5 seg
+            }
+
+            function updateDisplay() {
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+
+            function startTimer() {
+                if (isRunning) return;
+                isRunning = true;
+                startPauseBtn.textContent = 'Pausar';
+                startPauseBtn.classList.replace('bg-orange-600', 'bg-yellow-500');
+                startPauseBtn.classList.replace('hover:bg-orange-700', 'hover:bg-yellow-600');
+                timerMessage.textContent = '';
+
+                timerInterval = setInterval(() => {
+                    if (totalSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        timerMessage.textContent = 'Bloco Concluído!';
+                        startPauseBtn.textContent = 'Iniciar';
+                        startPauseBtn.classList.replace('bg-yellow-500', 'bg-orange-600');
+                        startPauseBtn.classList.replace('hover:bg-yellow-600', 'hover:bg-orange-700');
+                        playBeep();
+                        setTimeout(playBeep, 600); // Toca 2x
+                        totalSeconds = 0;
+                    } else {
+                        totalSeconds--;
+                    }
+                    updateDisplay();
+                }, 1000);
+            }
+
+            function pauseTimer() {
+                if (!isRunning) return;
+                clearInterval(timerInterval);
+                isRunning = false;
+                startPauseBtn.textContent = 'Continuar';
+                startPauseBtn.classList.replace('bg-yellow-500', 'bg-orange-600');
+                startPauseBtn.classList.replace('hover:bg-yellow-600', 'hover:bg-orange-700');
+            }
+
+            function resetTimer() {
+                clearInterval(timerInterval);
+                isRunning = false;
+                totalSeconds = INITIAL_MINUTES * 60;
+                updateDisplay();
+                startPauseBtn.textContent = 'Iniciar';
+                startPauseBtn.classList.replace('bg-yellow-500', 'bg-orange-600');
+                startPauseBtn.classList.replace('hover:bg-yellow-600', 'hover:bg-orange-700');
+                timerMessage.textContent = '';
+            }
+
+            startPauseBtn.addEventListener('click', () => {
+                if (isRunning) {
+                    pauseTimer();
+                } else {
+                    startTimer();
+                }
+            });
+
+            resetBtn.addEventListener('click', resetTimer);
+
+            // --- LÓGICA DOS CONTADORES ---
+            const counterContainer = document.getElementById('execucao');
+            
+            counterContainer.addEventListener('click', (e) => {
+                const target = e.target;
+                let id, amount;
+
+                if (target.classList.contains('counter-btn-plus')) {
+                    id = target.dataset.target;
+                    amount = 1;
+                } else if (target.classList.contains('counter-btn-minus')) {
+                    id = target.dataset.target;
+                    amount = -1;
+                } else {
+                    return;
+                }
+
+                const display = document.getElementById(id);
+                if (display) {
+                    let currentValue = parseInt(display.textContent);
+                    let newValue = currentValue + amount;
+                    if (newValue < 0) newValue = 0; // Não permite valores negativos
+                    display.textContent = newValue;
+                }
+            });
+
+            document.getElementById('reset-counters-btn').addEventListener('click', () => {
+                document.getElementById('tentadas').textContent = '0';
+                document.getElementById('efetivos').textContent = '0';
+                document.getElementById('agendamentos').textContent = '0';
+            });
+
+            // --- LÓGICA COPIAR RELATÓRIO ---
+            document.getElementById('copy-report-btn').addEventListener('click', () => {
+                const tentadas = document.getElementById('tentadas').textContent;
+                const efetivos = document.getElementById('efetivos').textContent;
+                const agendamentos = document.getElementById('agendamentos').textContent;
+
+                const reportText = `*Relatório do Bloco G30*\n\n📞 Ligações Tentadas: ${tentadas}\n🗣️ Contatos Efetivos: ${efetivos}\n✅ Agendamentos: ${agendamentos}\n\n#G30 #SDR #MetaBatida`;
+
+                // Método moderno e fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = reportText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                
+                try {
+                    document.execCommand('copy'); // Fallback seguro para iframes
+                    const feedback = document.getElementById('copy-feedback');
+                    feedback.classList.remove('hidden');
+                    setTimeout(() => {
+                        feedback.classList.add('hidden');
+                    }, 3000);
+                } catch (err) {
+                    console.error('Falha ao copiar', err);
+                    alert('Não foi possível copiar o relatório automaticamente.');
+                }
+                
+                document.body.removeChild(textarea);
+            });
+
+            // --- LÓGICA DAS ABAS (TABS) ---
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.dataset.target;
+                    
+                    // Esconde todos os conteúdos
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+
+                    // Remove a classe 'active' de todos os botões
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+
+                    // Mostra o conteúdo alvo
+                    const targetContent = document.getElementById(targetId);
+                    if(targetContent) {
+                        targetContent.classList.remove('hidden');
+                    }
+
+                    // Adiciona a classe 'active' ao botão clicado
+                    button.classList.add('active');
+                });
+            });
+
+            // --- LÓGICA DO MODAL ---
+            const modal = document.getElementById('modal');
+            const modalOverlay = document.getElementById('modal-overlay');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const openModalBtns = document.querySelectorAll('.open-modal-btn');
+
+            function openModal(title, content) {
+                modalTitle.textContent = title;
+                // Simples substituição de \n por <br> para quebras de linha se necessário
+                modalContent.innerHTML = content.replace(/\n/g, '<br>'); 
+                modal.classList.remove('hidden');
+            }
+
+            function closeModal() {
+                modal.classList.add('hidden');
+            }
+
+            openModalBtns.forEach(button => {
+                button.addEventListener('click', () => {
+                    const title = button.dataset.title;
+                    const content = button.dataset.content;
+                    openModal(title, content);
+                });
+            });
+
+            closeModalBtn.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', closeModal);
+
+            // Inicializa o display do timer
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
